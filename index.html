@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id" data-type="software">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ingat posisi kartu di papan 3 × 3, lalu temukan kartu yang diminta sebelum waktu habis.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="theme-color" content="#e4eaf6">
+  <meta property="og:title" content="Meowmory · Permainan Memori">
+  <meta property="og:description" content="Ingat letak kartu yang diminta, lalu pilih sebelum waktu habis.">
+  <meta property="og:type" content="website">
+  <title>Meowmory · Permainan Memori</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/ui/paw-icon.svg">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/game.css">
+  <script>document.documentElement.classList.add('m-enter');</script>
+  <script src="./js/meowmory.js" defer></script>
+</head>
+<body>
+  <main id="main-content" tabindex="-1">
+    <section class="hero" aria-label="Meowmory" data-enter>
+      <div class="wrap tabletop">
+        <header class="table-header">
+          <a class="skip-link" href="#game-controls">Lewati ke permainan</a>
+          <img id="game-brand" class="game-brand hidden" src="./assets/ui/logo.webp" alt="Meowmory" width="420" height="346">
+          <button type="button" id="btn-sound-toggle" class="btn sound-toggle" aria-label="Suara permainan" aria-pressed="true">
+            <img class="sound-on" src="./assets/ui/sound-on.webp" alt="" width="38" height="38">
+            <img class="sound-off" src="./assets/ui/sound-off.webp" alt="" width="38" height="38">
+          </button>
+        </header>
+
+        <div class="table-layout hero-text">
+          <div id="game-controls" class="control-area" tabindex="-1">
+            <div id="screen-menu" class="screen" aria-labelledby="menu-title">
+              <div class="menu-intro">
+                <div class="menu-art">
+                  <h1 id="menu-title" class="game-title">
+                    <img src="./assets/ui/logo.webp" alt="Meowmory" width="420" height="346">
+                  </h1>
+                  <img class="menu-card-stack" src="./assets/ui/card-stack.webp" alt="" width="420" height="320">
+                </div>
+                <p class="game-subtitle">Ingat posisi kartu, lalu pilih saat tertutup.</p>
+              </div>
+
+              <form id="play-form" class="play-form" novalidate>
+                <label for="input-nickname">Nama panggilan</label>
+                <div class="form-controls">
+                  <input type="text" id="input-nickname" value="Mochi"
+                    autocomplete="off" spellcheck="false" aria-describedby="nickname-error" required>
+                  <button type="submit" id="btn-play" class="btn btn-art" disabled>
+                    <img src="./assets/ui/play.webp" alt="Mulai bermain" width="112" height="44">
+                  </button>
+                </div>
+                <p id="nickname-error" class="input-error hidden" role="alert"></p>
+              </form>
+
+              <dl class="records-board">
+                <div>
+                  <dt>Skor terbaik</dt>
+                  <dd id="menu-best-score">—</dd>
+                </div>
+                <div>
+                  <dt>Waktu tercepat</dt>
+                  <dd id="menu-best-time">—</dd>
+                </div>
+              </dl>
+
+              <button type="button" id="btn-score-history" class="score-history-trigger" aria-haspopup="dialog" aria-controls="score-history-dialog">
+                <img src="./assets/ui/history-button.webp" alt="" width="40" height="40">
+                <span>Riwayat skor</span>
+              </button>
+            </div>
+
+            <div id="screen-gameplay" class="screen hidden" aria-labelledby="phase-title">
+              <dl class="game-stats">
+                <div>
+                  <dt>Pemain</dt>
+                  <dd id="hud-nickname"></dd>
+                </div>
+                <div>
+                  <dt>Babak</dt>
+                  <dd class="stage-value">
+                    <img id="stage-badge" src="./assets/ui/stage-1.webp" alt="" width="32" height="31">
+                    <span id="hud-stage" class="visually-hidden"></span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Skor</dt>
+                  <dd id="hud-score" class="score-value"></dd>
+                </div>
+                <div>
+                  <dt>Rekor</dt>
+                  <dd id="hud-high-score"></dd>
+                </div>
+              </dl>
+
+              <div class="phase-copy" aria-live="polite" aria-atomic="true">
+                <h2 id="phase-title" class="screen-title" tabindex="-1"></h2>
+                <p id="phase-instruction" class="game-subtitle"></p>
+              </div>
+
+              <button type="button" id="btn-reveal" class="btn btn-art hidden">
+                <img src="./assets/ui/next.webp" alt="Buka kartu" width="112" height="44">
+              </button>
+
+              <div id="phase-timer" class="phase-timer hidden">
+                <div class="timer-header">
+                  <span id="timer-label"></span>
+                  <span id="hud-timer-text" class="timer-digits" role="timer" aria-labelledby="timer-label"></span>
+                </div>
+                <div class="timer-progress" aria-hidden="true">
+                  <img src="./assets/ui/fish-timer.svg" alt="" width="30" height="10">
+                  <div class="timer-track">
+                    <div id="fish-timer-fill" class="timer-fill"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="target-panel" class="target-panel hidden">
+                <div class="target-header">
+                  <h3 id="target-heading">Kartu target</h3>
+                  <span id="target-progress" role="status"></span>
+                </div>
+                <ol id="target-list" aria-labelledby="target-heading"></ol>
+              </div>
+            </div>
+
+            <div id="screen-victory" class="screen hidden" aria-labelledby="victory-title">
+              <h2 id="victory-title" class="screen-title" tabindex="-1">Semua babak selesai</h2>
+              <p id="victory-record-badge" class="record-note hidden">Rekor baru</p>
+              <dl class="result-stat-box">
+                <div><dt>Pemain</dt><dd id="victory-nickname"></dd></div>
+                <div><dt>Skor akhir</dt><dd id="victory-score"></dd></div>
+                <div><dt>Waktu memilih</dt><dd id="victory-time"></dd></div>
+              </dl>
+              <div class="result-actions">
+                <button type="button" id="btn-victory-restart" class="btn btn-art">
+                  <img src="./assets/ui/play.webp" alt="Main lagi" width="112" height="44">
+                </button>
+                <button type="button" id="btn-victory-menu" class="btn btn-back">
+                  <img src="./assets/ui/back.webp" alt="" width="30" height="30"> Menu utama
+                </button>
+              </div>
+            </div>
+
+            <div id="screen-game-over" class="screen hidden" aria-labelledby="game-over-title">
+              <div>
+                <h2 id="game-over-title" class="screen-title" tabindex="-1" aria-describedby="game-over-reason">Permainan berakhir</h2>
+                <p id="game-over-reason" class="game-subtitle"></p>
+              </div>
+              <dl class="result-stat-box">
+                <div><dt>Babak terakhir</dt><dd id="game-over-stage"></dd></div>
+                <div><dt>Skor akhir</dt><dd id="game-over-score"></dd></div>
+              </dl>
+              <div class="result-actions">
+                <button type="button" id="btn-game-over-restart" class="btn btn-art">
+                  <img src="./assets/ui/retry.webp" alt="Coba lagi" width="112" height="44">
+                </button>
+                <button type="button" id="btn-game-over-menu" class="btn btn-back">
+                  <img src="./assets/ui/back.webp" alt="" width="30" height="30"> Menu utama
+                </button>
+              </div>
+            </div>
+
+            <div id="screen-load-error" class="screen hidden" aria-labelledby="load-error-title">
+              <div>
+                <h2 id="load-error-title" class="screen-title">Kartu gagal dimuat</h2>
+                <p id="load-error-message" class="game-subtitle"></p>
+              </div>
+              <button type="button" id="btn-retry-load" class="btn btn-art">
+                <img src="./assets/ui/retry.webp" alt="Muat ulang kartu" width="112" height="44">
+              </button>
+            </div>
+            <p id="load-status" class="app-notice" role="status"></p>
+            <p id="storage-notice" class="app-notice" role="status"></p>
+          </div>
+
+          <div class="card-table" role="region" aria-labelledby="board-title" data-visual>
+            <div class="board-header">
+              <p id="board-title">Papan kartu</p>
+              <span>3 × 3</span>
+            </div>
+            <div id="card-grid" class="grid-container"></div>
+            <p class="board-hint">Gunakan tombol <kbd>1</kbd>–<kbd>9</kbd> saat memilih.</p>
+          </div>
+        </div>
+
+        <dialog id="score-history-dialog" class="score-history-dialog" aria-labelledby="score-history-title">
+          <h2 id="score-history-title" class="visually-hidden">Riwayat skor Meowmory</h2>
+          <img class="score-history-frame" src="./assets/ui/history-panel.webp" alt="" aria-hidden="true" width="932" height="638">
+          <button type="button" id="btn-close-score-history" class="score-history-close" aria-label="Tutup riwayat skor">
+            <img src="./assets/ui/history-close.webp" alt="" width="52" height="50">
+          </button>
+          <ol id="score-history-list" class="score-history-list" aria-label="Hasil permainan terbaru"></ol>
+        </dialog>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
